@@ -19,10 +19,10 @@ from PIL import Image
 try:
     from skimage.segmentation import slic
 except ImportError:
-    print("错误：未安装 scikit-image 库。请运行 'pip install scikit-image' 安装。")
+    print("Error: scikit-image library is not installed. Please run 'pip install scikit-image' to install.")
     exit(1)
 
-# ===================== 【参数配置区】 =====================
+# ===================== [Parameter Configuration] =====================
 INPUT_DIR = r"E:\3-全流程测试灾害数据集\progressive_data"
 OUTPUT_DIR = r"E:\Progressive"
 
@@ -43,7 +43,7 @@ SLIC_SPATIAL_THRESHOLDS = [
 os.environ['GDAL_CACHEMAX'] = '512'
 gdal.PushErrorHandler('CPLQuietErrorHandler')
 
-# PNG颜色映射：键为等级值，值为RGBA四元组
+# PNG color mapping: keys are grade values, values are RGBA tuples
 PNG_COLOR_MAP = {
     1: (0, 0, 255, 255),
     2: (173, 216, 230, 255),
@@ -107,7 +107,7 @@ def get_safe_nodata(data_type, original_nodata=None):
     return rec_val
 
 
-# ===================== 【形态学处理】 =====================
+# ===================== [Morphological Processing] =====================
 def morphological_operation(img, cell_size, nodata_value, min_patch_distance, operation='closing'):
     iterations = max(1, math.ceil(min_patch_distance / (2 * cell_size)))
     ideal_pad = iterations
@@ -146,7 +146,7 @@ def calc_morph_dist(original_pixels, cell_size):
     return dist, target_pixels, target_param
 
 
-# ===================== 【重采样处理】 =====================
+# ===================== [Resampling Processing] =====================
 def calc_target_res(original_res, width, height):
     original_pixels = width * height
     target_pixels = RES_A * (original_pixels ** RES_B)
@@ -177,7 +177,7 @@ def resample_by_class(data, original_res, width, height, nodata_val):
     return final_resampled, target_res, new_res
 
 
-# ===================== 【SLIC超像素分割】 =====================
+# ===================== [SLIC Superpixel Segmentation] =====================
 def get_slic_n_segments(total_pixels, cell_size):
     spatial_range = total_pixels * (cell_size ** 2)
     for min_range, max_range, n_seg in SLIC_SPATIAL_THRESHOLDS:
@@ -223,7 +223,7 @@ def slic_denoise(image, labels, nodata_value):
     return denoised
 
 
-# ===================== 【TIF读写】 =====================
+# ===================== [TIF Read/Write] =====================
 def read_tif(file_path):
     ds = gdal.Open(file_path)
     if ds is None:
@@ -261,7 +261,7 @@ def write_tif(data, geotrans, proj, dtype, nodata_val, out_path):
     out_ds = None
 
 
-# ===================== 【PNG输出】 =====================
+# ===================== [PNG Output] =====================
 def tif_to_png(data, nodata_val, out_path):
     if data is None or data.size == 0:
         return
@@ -288,7 +288,7 @@ def tif_to_png(data, nodata_val, out_path):
     pil_img.save(out_path, 'PNG', dpi=(300, 300))
 
 
-# ===================== 【矢量化】 =====================
+# ===================== [Vectorization] =====================
 def raster_to_shapes(data, geotrans, proj, nodata_val):
     import tempfile
 
@@ -439,7 +439,7 @@ def vectorize_to_shp(features, geotrans, proj, out_path):
     return out_path
 
 
-# ===================== 【凸包合并】 =====================
+# ===================== [Convex Hull Merge] =====================
 def convex_hull_merge(features, geotrans, proj, out_path):
     if not features:
         return None
@@ -475,7 +475,7 @@ def convex_hull_merge(features, geotrans, proj, out_path):
     return out_path
 
 
-# ===================== 【主处理流程】 =====================
+# ===================== [Main Processing Pipeline] =====================
 def process_single_tif(input_path, tif_dir, shp_dir, hull_dir, png_dir, stats_list):
     monitor = MemoryMonitor()
     monitor_thread = threading.Thread(target=monitor.monitor)
@@ -489,7 +489,7 @@ def process_single_tif(input_path, tif_dir, shp_dir, hull_dir, png_dir, stats_li
     try:
         info = read_tif(input_path)
         if info is None:
-            print(f"  无法打开文件: {input_path}")
+            print(f"  Cannot open file: {input_path}")
             return
 
         data = info['data']
@@ -510,7 +510,7 @@ def process_single_tif(input_path, tif_dir, shp_dir, hull_dir, png_dir, stats_li
 
         pixel_count = width * height
         if pixel_count > MAX_PIXELS:
-            print(f"  跳过超大影像: {base_name}，像元数: {pixel_count}")
+            print(f"  Skipping oversized image: {base_name}, pixel count: {pixel_count}")
             return
 
         valid_mask = (data != nodata_val) & (~np.isnan(data)) if np.issubdtype(data.dtype, np.floating) \
@@ -520,45 +520,45 @@ def process_single_tif(input_path, tif_dir, shp_dir, hull_dir, png_dir, stats_li
         monitor.reset_peak()
 
         if len(unique_vals) == 0:
-            print(f"  {base_name}: 无有效像素值，跳过")
+            print(f"  {base_name}: No valid pixel values, skipping")
             return
 
         if len(unique_vals) > 10:
-            print(f"  {base_name}: {len(unique_vals)}个等级超过10，跳过")
+            print(f"  {base_name}: {len(unique_vals)} grades exceed 10, skipping")
             stats_list.append({
-                "文件名": base_name,
-                "处理路径": "-",
-                "数据类型": str(dtype),
-                "分辨率(m)": round(cell_size, 2),
-                "原始尺寸": f"{width}x{height}",
-                "最终尺寸": "-",
-                "有效等级数": len(unique_vals),
-                "矢量面数": 0,
-                "峰值内存(MB)": 0,
-                "耗时(s)": 0,
-                "备注": "未进行重分类",
+                "filename": base_name,
+                "processing_path": "-",
+                "data_type": str(dtype),
+                "resolution(m)": round(cell_size, 2),
+                "original_size": f"{width}x{height}",
+                "final_size": "-",
+                "valid_grades": len(unique_vals),
+                "vector_polygons": 0,
+                "peak_memory(MB)": 0,
+                "elapsed_time(s)": 0,
+                "remarks": "No reclassification performed",
             })
             return
 
         if len(unique_vals) == 1:
-            print(f"\n--- {base_name}: 二值图像(0和{unique_vals[0]}) → 形态学闭运算 ---")
+            print(f"\n--- {base_name}: Binary image (0 and {unique_vals[0]}) -> Morphological closing ---")
             dist, target_pixels, target_param = calc_morph_dist(pixel_count, cell_size)
-            print(f"    聚合间距: {dist:.2f}m (分辨率 x {max(1, round(dist / cell_size))})")
+            print(f"    Aggregation distance: {dist:.2f}m (resolution x {max(1, round(dist / cell_size))})")
 
             result = morphological_operation(data, cell_size, nodata_val, dist, 'closing')
             result[data == nodata_val] = nodata_val
             result_geotrans = geotrans
             method_tag = f"morph_{int(dist)}m"
         else:
-            print(f"\n--- {base_name}: {len(unique_vals)}个等级 → 重采样 + SLIC ---")
+            print(f"\n--- {base_name}: {len(unique_vals)} grades -> Resampling + SLIC ---")
             resampled, target_res, new_res = resample_by_class(data, cell_size, width, height, nodata_val)
-            print(f"    重采样: {cell_size}m → {target_res:.2f}m | {width}x{height} → {resampled.shape[1]}x{resampled.shape[0]}")
+            print(f"    Resampling: {cell_size}m -> {target_res:.2f}m | {width}x{height} -> {resampled.shape[1]}x{resampled.shape[0]}")
 
             n_seg, spatial_range = get_slic_n_segments(resampled.shape[0] * resampled.shape[1], new_res)
             if n_seg is None:
-                print(f"    无法匹配SLIC参数，跳过")
+                print(f"    Cannot match SLIC parameters, skipping")
                 return
-            print(f"    SLIC: n_segments={n_seg}, 空间范围={spatial_range:.2e}")
+            print(f"    SLIC: n_segments={n_seg}, spatial_range={spatial_range:.2e}")
 
             labels = slic_segmentation(resampled, n_seg, nodata_val)
             result = slic_denoise(resampled, labels, nodata_val)
@@ -573,44 +573,44 @@ def process_single_tif(input_path, tif_dir, shp_dir, hull_dir, png_dir, stats_li
 
         out_tif = os.path.join(tif_dir, f"{name_part}_{method_tag}.tif")
         write_tif(result, result_geotrans, proj, dtype, nodata_val, out_tif)
-        print(f"    综合TIF已保存: {out_tif}")
+        print(f"    Combined TIF saved: {out_tif}")
 
         out_png = os.path.join(png_dir, f"{name_part}_{method_tag}.png")
         tif_to_png(result, nodata_val, out_png)
-        print(f"    PNG已保存: {out_png}")
+        print(f"    PNG saved: {out_png}")
 
-        print(f"    正在矢量化...")
+        print(f"    Vectorizing...")
         valid_check = (result != nodata_val)
         result_vals = np.unique(result[valid_check]) if np.issubdtype(result.dtype, np.floating) else np.unique(result[result != nodata_val])
         print(f"    [DEBUG] result dtype={result.dtype}, nodata_val={nodata_val}, unique_vals={result_vals}")
         features = raster_to_shapes(result, result_geotrans, proj, nodata_val)
         if not features:
-            print(f"    矢量化结果为空，跳过")
+            print(f"    Vectorization result is empty, skipping")
             return
 
         out_shp = os.path.join(shp_dir, f"{name_part}_{method_tag}.shp")
         vectorize_to_shp(features, result_geotrans, proj, out_shp)
-        print(f"    矢量化完成: {out_shp} ({len(features)}个面)")
+        print(f"    Vectorization complete: {out_shp} ({len(features)} polygons)")
 
         out_hull = os.path.join(hull_dir, f"{name_part}_{method_tag}_hull.shp")
         convex_hull_merge(features, result_geotrans, proj, out_hull)
-        print(f"    凸包合并完成: {out_hull}")
+        print(f"    Convex hull merge complete: {out_hull}")
 
         duration = time.time() - start_time
         stats_list.append({
-            "文件名": base_name,
-            "处理路径": method_tag,
-            "数据类型": str(dtype),
-            "分辨率(m)": round(cell_size, 2),
-            "原始尺寸": f"{width}x{height}",
-            "最终尺寸": f"{result.shape[1]}x{result.shape[0]}",
-            "有效等级数": len(unique_vals),
-            "矢量面数": len(features),
-            "峰值内存(MB)": round(monitor.peak_memory, 3),
-            "耗时(s)": round(duration, 3),
-            "备注": "-",
+            "filename": base_name,
+            "processing_path": method_tag,
+            "data_type": str(dtype),
+            "resolution(m)": round(cell_size, 2),
+            "original_size": f"{width}x{height}",
+            "final_size": f"{result.shape[1]}x{result.shape[0]}",
+            "valid_grades": len(unique_vals),
+            "vector_polygons": len(features),
+            "peak_memory(MB)": round(monitor.peak_memory, 3),
+            "elapsed_time(s)": round(duration, 3),
+            "remarks": "-",
         })
-        print(f"    完成 | 耗时: {duration:.3f}s")
+        print(f"    Done | Elapsed: {duration:.3f}s")
 
     except Exception as e:
         print(f"  [Error] {base_name}: {e}")
@@ -633,12 +633,12 @@ def main():
     for d in [tif_dir, shp_dir, hull_dir, png_dir]:
         os.makedirs(d, exist_ok=True)
 
-    print(f"输入目录: {INPUT_DIR}")
-    print(f"输出目录: {OUTPUT_DIR}")
-    print(f"  tif → {tif_dir}")
-    print(f"  shp → {shp_dir}")
-    print(f"  hull → {hull_dir}")
-    print(f"  png → {png_dir}")
+    print(f"Input directory: {INPUT_DIR}")
+    print(f"Output directory: {OUTPUT_DIR}")
+    print(f"  tif -> {tif_dir}")
+    print(f"  shp -> {shp_dir}")
+    print(f"  hull -> {hull_dir}")
+    print(f"  png -> {png_dir}")
 
     all_tif_files = []
     for root, dirs, files in os.walk(INPUT_DIR):
@@ -646,21 +646,21 @@ def main():
             if f.lower().endswith('.tif'):
                 all_tif_files.append(os.path.join(root, f))
 
-    print(f"\n共找到 {len(all_tif_files)} 个TIF文件")
+    print(f"\nFound {len(all_tif_files)} TIF files in total")
 
     stats_list = []
     for i, tif_path in enumerate(all_tif_files):
-        print(f"\n[{i+1}/{len(all_tif_files)}] 处理: {os.path.basename(tif_path)}")
+        print(f"\n[{i+1}/{len(all_tif_files)}] Processing: {os.path.basename(tif_path)}")
         process_single_tif(tif_path, tif_dir, shp_dir, hull_dir, png_dir, stats_list)
 
     if stats_list:
         df = pd.DataFrame(stats_list)
-        report_name = f"渐进式综合统计报告_{datetime.now().strftime('%m%d_%H%M')}.xlsx"
+        report_name = f"progressive_combined_stats_report_{datetime.now().strftime('%m%d_%H%M')}.xlsx"
         report_path = os.path.join(OUTPUT_DIR, report_name)
         df.to_excel(report_path, index=False)
-        print(f"\n[报告已保存] {report_path}")
+        print(f"\n[Report saved] {report_path}")
 
-    print(f"\n全部完成，总计耗时: {(time.time() - global_start) / 60:.2f} 分钟")
+    print(f"\nAll done, total elapsed: {(time.time() - global_start) / 60:.2f} minutes")
 
 
 if __name__ == "__main__":

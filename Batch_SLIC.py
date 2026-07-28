@@ -8,7 +8,7 @@ import shutil
 from skimage.segmentation import slic
 
 
-# ===================== 【参数配置区】 =====================
+# ===================== [Parameter Configuration] =====================
 
 FOLDER_PARAMS = {
     r"E:\案例": [100, 200, 300, 400, 500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000],
@@ -29,7 +29,7 @@ def get_params_by_folder(folder_path):
     for folder, params in FOLDER_PARAMS.items():
         if folder_path.startswith(folder) or folder.startswith(folder_path):
             return params
-    print(f"警告：文件夹 {folder_path} 不在FOLDER_PARAMS中，跳过处理")
+    print(f"Warning: Folder {folder_path} is not in FOLDER_PARAMS, skipping processing")
     return None
 
 class SNICProcessor:
@@ -93,7 +93,7 @@ def process_single_file(input_path, output_path, n_segments):
                 processor = SNICProcessor(n_segments, COMPACTNESS, MAX_GRAY_LEVELS, NODATA_VALUE, MAX_PIXELS)
                 is_ok, _ = processor.check_image_size(src.shape)
                 if not is_ok:
-                    return False, "跳过-尺寸过大"
+                    return False, "Skipped - image too large"
 
                 image = src.read(1).astype(np.float32)
                 if src.nodata is not None:
@@ -132,26 +132,26 @@ def process_single_file(input_path, output_path, n_segments):
 
         del image, labels, output_array
         gc.collect()
-        return True, "成功"
+        return True, "Success"
     except Exception as e:
-        print(f"处理文件 {input_path} 时出错: {str(e)}")
+        print(f"Error processing file {input_path}: {str(e)}")
         if 'image' in locals():
             del image
         if 'labels' in locals():
             del labels
         gc.collect()
-        return False, f"错误: {str(e)}"
+        return False, f"Error: {str(e)}"
 
 def main():
     for input_path, output_base in INPUT_OUTPUT_PAIRS:
         if not os.path.exists(input_path):
-            print(f"路径不存在，跳过: {input_path}")
+            print(f"Path does not exist, skipping: {input_path}")
             continue
 
         os.makedirs(output_base, exist_ok=True)
         files = glob.glob(os.path.join(input_path, "*.tif"))
 
-        print(f"\n正在处理文件夹: {input_path} ({len(files)}个文件)")
+        print(f"\nProcessing folder: {input_path} ({len(files)} files)")
 
         param_list = get_params_by_folder(input_path)
         if param_list is None:
@@ -168,7 +168,7 @@ def main():
                 print(f"| {status}")
                 gc.collect()
 
-    print("\n全部完成")
+    print("\nAll done")
 
 if __name__ == "__main__":
     main()

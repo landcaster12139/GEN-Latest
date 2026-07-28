@@ -4,14 +4,18 @@ import math
 from scipy.ndimage import binary_dilation, binary_erosion, generate_binary_structure
 from osgeo import gdal
 
-# ===================== 【参数配置区】 =====================
-# FOLDER_PARAMS: 文件夹路径 -> 聚合间距列表(米)
+# ===================== [Parameter Configuration] =====================
+# FOLDER_PARAMS: Folder path -> Aggregation distance list (meters)
 FOLDER_PARAMS = {
-    r"E:\0617\result_res": [100, 200, 300, 400, 500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000],
+    r"E:\30m": [60, 120, 150, 180, 210, 240, 270, 300, 360, 450, 480, 600, 750, 900, 1050, 1200, 1350, 1500, 1650, 1800, 2050, 2100, 2250, 2400, 2550, 2700, 2850, 3000],
+    r"E:\100m": [200, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500, 1600, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000],
+    r"E:\500m": [1000, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7500, 8000, 10000, 12500, 15000, 17500, 20000, 22500, 25000, 27500, 30000, 32500, 35000, 37500, 40000, 42500, 45000, 47500, 50000],
 }
 
 INPUT_OUTPUT_PAIRS = [
-    (r"E:\0617\result_res", r"E:\0617\result_res+mor666")
+    (r"E:\30m", r"E:\30m\result_mor30")
+    (r"E:\100m", r"E:\100m\result_mor100")
+    (r"E:\500m", r"E:\500m\result_mor500")
 ]
 
 DEFAULT_NODATA = -9999
@@ -85,13 +89,13 @@ def process_file_morphology(input_path, output_dir, dist):
     try:
         ds = gdal.Open(input_path)
         if ds is None:
-            print(f"无法打开文件: {input_path}")
+            print(f"Cannot open file: {input_path}")
             return
         width = ds.RasterXSize
         height = ds.RasterYSize
         pixel_count = width * height
         if pixel_count > MAX_PIXELS:
-            print(f"跳过超大影像: {input_path}，像元数: {pixel_count}")
+            print(f"Skipping oversized image: {input_path}, pixel count: {pixel_count}")
             return
 
         geotrans = ds.GetGeoTransform()
@@ -112,7 +116,7 @@ def process_file_morphology(input_path, output_dir, dist):
             except:
                 pass
 
-        print(f"--- {base_name} (分辨率 {cell_size}m, 聚合间距 {dist}m)")
+        print(f"--- {base_name} (resolution {cell_size}m, aggregation distance {dist}m)")
 
         processed_data = morphological_operation(data, cell_size, nodata_val, dist, 'closing')
 
@@ -132,7 +136,7 @@ def process_file_morphology(input_path, output_dir, dist):
         out_band.WriteArray(processed_data)
         out_ds = None
 
-        print(f"  -> 完成")
+        print(f"  -> Done")
 
     except Exception as e:
         print(f"  [Error] {input_path}: {e}")
@@ -141,7 +145,7 @@ def get_params_by_folder(folder_path):
     for folder, params in FOLDER_PARAMS.items():
         if folder_path.startswith(folder) or folder.startswith(folder_path):
             return params
-    print(f"警告：文件夹 {folder_path} 不在FOLDER_PARAMS中，跳过处理")
+    print(f"Warning: Folder {folder_path} not found in FOLDER_PARAMS, skipping")
     return None
 
 if __name__ == "__main__":
@@ -158,7 +162,7 @@ if __name__ == "__main__":
             tif_files = [f for f in files if f.lower().endswith(".tif")]
             for fname in tif_files:
                 for dist in param_list:
-                    print(f"  -> {fname} | 聚合间距={dist}m", end=" ")
+                    print(f"  -> {fname} | aggregation distance={dist}m", end=" ")
                     process_file_morphology(os.path.join(root, fname), output_dir, dist)
 
-    print("\n全部完成")
+    print("\nAll done")

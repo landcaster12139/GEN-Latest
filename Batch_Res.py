@@ -8,14 +8,18 @@ NODATA_VALUE = -9999
 
 os.environ['GDAL_CACHEMAX'] = '512'
 
-# ===================== 【参数配置区】 =====================
-# FOLDER_PARAMS: 文件夹路径 -> 目标分辨率列表(米)
+# ===================== [Parameter Configuration] =====================
+# FOLDER_PARAMS: Folder Path -> Target Resolution List (meters)
 FOLDER_PARAMS = {
-    r"E:\案例0617": [100, 200, 300, 400, 500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000],
+    r"E:\30m": [60, 90, 120, 150, 180, 210, 240, 270, 300, 450, 600, 750, 900, 1050, 1200, 1350, 1500],
+    r"E:\100m": [200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000],
+    r"E:\500m": [1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 7500, 10000, 12500, 15000, 15000, 17500, 20000, 22500, 25000],
 }
 
 INPUT_OUTPUT_PAIRS = [
-    (r"E:\案例0617", r"E:\0617\result_res")
+    (r"E:\30m", r"E:\30m\result_res30")
+    (r"E:\100m", r"E:\100m\result_res100")
+    (r"E:\500m", r"E:\500m\result_res500")
 ]
 # ==========================================================
 
@@ -83,7 +87,7 @@ def get_params_by_folder(folder_path):
     for folder, params in FOLDER_PARAMS.items():
         if folder_path.startswith(folder) or folder.startswith(folder_path):
             return params
-    print(f"警告：文件夹 {folder_path} 不在FOLDER_PARAMS中，跳过处理")
+    print(f"Warning: Folder {folder_path} is not in FOLDER_PARAMS, skipping processing")
     return None
 
 if __name__ == "__main__":
@@ -101,7 +105,7 @@ if __name__ == "__main__":
             tif_files = [f for f in files if f.lower().endswith(".tif")]
             for fname in tif_files:
                 for target_res in param_list:
-                    print(f"  -> {fname} | 目标分辨率={target_res}m", end=" ")
+                    print(f"  -> {fname} | Target Resolution={target_res}m", end=" ")
                     process_file(os.path.join(root, fname), output_dir, target_res)
 
-    print("\n全部完成")
+    print("\nAll done")

@@ -43,4 +43,6 @@ python Evaluation_Metrics.py
 
 ## License
 
-MIT
+This repository is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See the [LICENSE](LICENSE) file for details.
+
+This license is applied in compliance with the journal's Open Data policy, permitting free reuse of all data and materials supporting the paper.

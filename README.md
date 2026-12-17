@@ -41,6 +41,10 @@ python Evaluation_Metrics.py
 
 **Input format:** Single-band classified GeoTIFF (integer pixel values representing land-use/land-cover classes, 0 or NoData for background).
 
+## Benchmark & Evaluation (Table 6)
+
+The scripts and recorded parameter configurations used to compute **Table 6** (spatial complexity and information fidelity metrics across 11 processing methods on the independent 100-EDR test set) are archived in [`benchmark_evaluation/`](benchmark_evaluation/README.md).
+
 ## License
 
 This repository is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See the [LICENSE](LICENSE) file for details.
